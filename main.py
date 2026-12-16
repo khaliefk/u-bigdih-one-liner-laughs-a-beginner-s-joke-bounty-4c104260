@@ -14,6 +14,10 @@ ENTRY = (
     "sounded like an emergency with noodles."
 )
 
+OUTPUT_DIR = "/output"
+OUTPUT_NAME = "entry.txt"
+LOCAL_OUTPUT_DIR = "output"
+
 
 def validate(text):
     """Check the gate rules before writing anything."""
@@ -30,16 +34,23 @@ def validate(text):
 
 
 def output_path():
-    """Prefer the grader path, fall back to a local output folder."""
-    if os.path.isdir("/output") or os.access("/", os.W_OK):
+    """Prefer the grader path, fall back to a local output folder.
+
+    The grader mounts /output; when that directory cannot be created
+    (for example in a plain local checkout), the entry goes to a
+    sibling output/ folder instead so the run still succeeds.
+    """
+    if os.path.isdir(OUTPUT_DIR) or os.access("/", os.W_OK):
         try:
-            os.makedirs("/output", exist_ok=True)
-            return "/output/entry.txt"
+            os.makedirs(OUTPUT_DIR, exist_ok=True)
+            return os.path.join(OUTPUT_DIR, OUTPUT_NAME)
         except OSError:
             pass
-    local_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+    local_dir = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), LOCAL_OUTPUT_DIR
+    )
     os.makedirs(local_dir, exist_ok=True)
-    return os.path.join(local_dir, "entry.txt")
+    return os.path.join(local_dir, OUTPUT_NAME)
 
 
 def main():
